@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="PredicateMap.Benchmarks/PredicateMap.Benchmarks.csproj" />
+  <Project Path="PredicateMap.Tests/PredicateMap.Tests.csproj" />
+  <Project Path="PredicateMap/PredicateMap.csproj" />
+</Solution>
