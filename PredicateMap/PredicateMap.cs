@@ -23,26 +23,31 @@ public static class PredicateMap
             
             return CreatePriorityPredicateMap(predicateExpressionsToValues);
         }
-    }
 
-    extension<TKey, TValue>(IEnumerable<PredicateExpressionToValue<TKey, TValue>> predicateExpressionsToValues)
-    {
-        public IPredicateMap<TKey, TValue> ToPredicateMap() => CreatePriorityPredicateMap(predicateExpressionsToValues);
-    }
-
-    extension<TKey, TValue>(PredicateMapBuilder<TKey, TValue> predicateMapBuilder)
-    {
-        public IPredicateMap<TKey, TValue> ToPredicateMap()
+        public IPredicateMap<TKey, TValue> ToPredicateMap<TKey, TValue>(
+            Func<T, Expression<Predicate<TKey>>> predicateExpressionSelector,
+            Func<T, TValue> valueSelector) where TKey : notnull
         {
-            IReadOnlyDictionary<TKey, TValue> keyValueMap = predicateMapBuilder.KeyValueMap;
-            IEnumerable<PredicateExpressionToValue<TKey, TValue>> predicateExpressionsToValues = predicateMapBuilder.PredicateExpressionsToValues;
-
-            Expression<TryGetDelegate<TKey, TValue>> tryGetExpressionTree = BuildTryGetExpressionTree(keyValueMap, predicateExpressionsToValues);
-            return new PredicateMapImpl<TKey, TValue>(tryGetExpressionTree.Compile());
+            IEnumerable<PredicateExpressionToValue<TKey, TValue>> predicateExpressionsToValues = enumerable.Select(t =>
+            {
+                Expression<Predicate<TKey>> predicateExpression = predicateExpressionSelector(t);
+                TValue value = valueSelector(t);
+                return new PredicateExpressionToValue<TKey, TValue>(predicateExpression, value);
+            });
+            
+            return CreatePriorityPredicateMap(predicateExpressionsToValues);
         }
     }
 
-    private static IPredicateMap<TKey, TValue> CreatePriorityPredicateMap<TKey, TValue>(
+    internal static IPredicateMap<TKey, TValue> CreatePredicateMap<TKey, TValue>(
+        IReadOnlyDictionary<TKey, TValue> keyValueMap,
+        IEnumerable<PredicateExpressionToValue<TKey, TValue>> predicateExpressionsToValues)
+    {
+        Expression<TryGetDelegate<TKey, TValue>> tryGetExpressionTree = BuildTryGetExpressionTree(keyValueMap, predicateExpressionsToValues);
+        return new PredicateMapImpl<TKey, TValue>(tryGetExpressionTree.Compile());
+    }
+
+    internal static IPredicateMap<TKey, TValue> CreatePriorityPredicateMap<TKey, TValue>(
         IEnumerable<PredicateExpressionToValue<TKey, TValue>> predicateExpressionsToValues)
     {
         Expression<TryGetDelegate<TKey, TValue>> tryGetExpressionTree =

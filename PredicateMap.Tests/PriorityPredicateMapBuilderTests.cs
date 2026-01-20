@@ -25,13 +25,11 @@ public class PriorityPredicateMapBuilderTests
     [Test]
     public async Task Builder_ShouldSupportAddingPredicateExpressions()
     {
-        var builder = new PriorityPredicateMapBuilder<string, int>();
-        
-        // Add predicate for strings starting with 'A'
-        builder.Add(s => s.StartsWith('A'), 100);
-        
-        // Add predicate for strings ending with 'Z'
-        builder.Add(s => s.EndsWith('z'), 200);
+        IPredicateMapBuilder<string, int> builder = new PriorityPredicateMapBuilder<string, int>()
+            // Add predicate for strings starting with 'A'
+            .Add(s => s.StartsWith('A'), 100)
+            // Add predicate for strings ending with 'Z'
+            .Add(s => s.EndsWith('z'), 200);
 
         IPredicateMap<string, int> map = builder.ToPredicateMap();
 
@@ -68,14 +66,12 @@ public class PriorityPredicateMapBuilderTests
     [Test]
     public async Task Builder_ShouldHandleMultiplePredicatesMappingToSameValue()
     {
-        var builder = new PriorityPredicateMapBuilder<int, string>();
-        
-        // Multiple conditions mapping to "Even"
-        builder.Add(i => i == 2, "Even");
-        builder.Add(i => i == 4, "Even");
-        
-        // Condition mapping to "Odd"
-        builder.Add(i => i == 3, "Odd");
+        var builder = new PriorityPredicateMapBuilder<int, string>()
+            // Multiple conditions mapping to "Even"
+            .Add(i => i == 2, "Even")
+            .Add(i => i == 4, "Even")
+            // Condition mapping to "Odd"
+            .Add(i => i == 3, "Odd");
 
         IPredicateMap<int, string> map = builder.ToPredicateMap();
 
@@ -92,13 +88,11 @@ public class PriorityPredicateMapBuilderTests
     [Test]
     public async Task Builder_Priority_ShouldRespectAdditionOrder_ExactFirst()
     {
-        var builder = new PriorityPredicateMapBuilder<string, string>();
-        
-        // Add exact match first
-        builder.Add("test", "First");
-        
-        // Add predicate that also matches "test"
-        builder.Add(s => s == "test", "Second");
+        var builder = new PriorityPredicateMapBuilder<string, string>()
+            // Add exact match first
+            .Add("test", "First")
+            // Add predicate that also matches "test"
+            .Add(s => s == "test", "Second");
 
         IPredicateMap<string, string> map = builder.ToPredicateMap();
 
@@ -110,13 +104,11 @@ public class PriorityPredicateMapBuilderTests
     [Test]
     public async Task Builder_Priority_ShouldRespectAdditionOrder_PredicateFirst()
     {
-        var builder = new PriorityPredicateMapBuilder<string, string>();
-        
-        // Add predicate first
-        builder.Add(s => s == "test", "First");
-        
-        // Add exact match second
-        builder.Add("test", "Second");
+        var builder = new PriorityPredicateMapBuilder<string, string>()
+            // Add predicate first
+            .Add(s => s == "test", "First")
+            // Add exact match second
+            .Add("test", "Second");
 
         IPredicateMap<string, string> map = builder.ToPredicateMap();
 
@@ -128,11 +120,10 @@ public class PriorityPredicateMapBuilderTests
     [Test]
     public async Task Builder_Priority_MultiplePredicates_FirstMatchWins()
     {
-        var builder = new PriorityPredicateMapBuilder<int, string>();
-        
-        // Both match 10
-        builder.Add(i => i > 5, "First");
-        builder.Add(i => i > 8, "Second");
+        var builder = new PriorityPredicateMapBuilder<int, string>()
+            // Both match 10
+            .Add(i => i > 5, "First")
+            .Add(i => i > 8, "Second");
 
         IPredicateMap<int, string> map = builder.ToPredicateMap();
 
@@ -143,9 +134,9 @@ public class PriorityPredicateMapBuilderTests
     [Test]
     public async Task Builder_Priority_DuplicateKeys_FirstWins()
     {
-        var builder = new PriorityPredicateMapBuilder<string, int>();
-        builder.Add("key", 1);
-        builder.Add("key", 2);
+        var builder = new PriorityPredicateMapBuilder<string, int>()
+            .Add("key", 1)
+            .Add("key", 2);
         
         IPredicateMap<string, int> map = builder.ToPredicateMap();
         
