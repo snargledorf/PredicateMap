@@ -10,6 +10,12 @@
         <Authors>Ryan Esteves</Authors>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
+        <Copyright>2026 Ryan Esteves</Copyright>
+        <PackageProjectUrl>https://github.com/snargledorf/PredicateMap</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/snargledorf/PredicateMap</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <Version>1.0.1</Version>
+        <Description>PredicateMap is a high-performance .NET library that allows you to map keys to values using predicates and direct key lookups. It compiles the mapping logic into an optimized expression tree, providing fast lookups even with complex conditions.</Description>
     </PropertyGroup>
 
     <ItemGroup>
