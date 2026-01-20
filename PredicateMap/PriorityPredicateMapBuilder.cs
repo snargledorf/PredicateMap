@@ -3,20 +3,28 @@ using System.Linq.Expressions;
 
 namespace PredicateMap;
 
-public class PriorityPredicateMapBuilder<TKey, TValue> : IEnumerable<PredicateExpressionToValue<TKey, TValue>>
+public class PriorityPredicateMapBuilder<TKey, TValue> : IPredicateMapBuilder<TKey, TValue>, IEnumerable<PredicateExpressionToValue<TKey, TValue>>
 {
     private readonly List<PredicateExpressionToValue<TKey, TValue>> _predicateExpressionsToValues = [];
-    
-    public void Add(TKey key, TValue value) => Add(key, value, EqualityComparer<TKey>.Default);
 
-    private void Add(TKey key, TValue value, EqualityComparer<TKey> equalityComparer) =>
+    public int Count => _predicateExpressionsToValues.Count;
+    
+    public IPredicateMapBuilder<TKey, TValue> Add(TKey key, TValue value) => Add(key, value, EqualityComparer<TKey>.Default);
+
+    private IPredicateMapBuilder<TKey, TValue> Add(TKey key, TValue value, EqualityComparer<TKey> equalityComparer) =>
         Add(pkey => equalityComparer.Equals(pkey, key), value);
 
-    public void Add(Expression<Predicate<TKey>> predicateExpression, TValue value) =>
+    public IPredicateMapBuilder<TKey, TValue> Add(Expression<Predicate<TKey>> predicateExpression, TValue value) =>
         Add(new PredicateExpressionToValue<TKey, TValue>(predicateExpression, value));
 
-    public void Add(PredicateExpressionToValue<TKey, TValue> predicateExpressionToValue) =>
+    public IPredicateMapBuilder<TKey, TValue> Add(PredicateExpressionToValue<TKey, TValue> predicateExpressionToValue)
+    {
         _predicateExpressionsToValues.Add(predicateExpressionToValue);
+        return this;
+    }
+
+    public IPredicateMap<TKey, TValue> ToPredicateMap() =>
+        PredicateMap.CreatePriorityPredicateMap(_predicateExpressionsToValues);
 
     public IEnumerator<PredicateExpressionToValue<TKey, TValue>> GetEnumerator()
     {

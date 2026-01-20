@@ -5,13 +5,11 @@ public class PredicateMapBuilderTests
     [Test]
     public async Task Builder_ExactMatch_ShouldTakePrecedenceOverPredicate()
     {
-        var builder = new PredicateMapBuilder<string, string>();
-        
-        // Predicate that matches "test"
-        builder.Add(s => s == "test", "PredicateValue");
-        
-        // Exact match for "test"
-        builder.Add("test", "ExactValue");
+        IPredicateMapBuilder<string, string> builder = new PredicateMapBuilder<string, string>()
+            // Predicate that matches "test"
+            .Add(s => s == "test", "PredicateValue")
+            // Exact match for "test"
+            .Add("test", "ExactValue");
 
         IPredicateMap<string, string> map = builder.ToPredicateMap();
 
@@ -23,11 +21,10 @@ public class PredicateMapBuilderTests
     [Test]
     public async Task Builder_Predicates_ShouldRespectAdditionOrder()
     {
-        var builder = new PredicateMapBuilder<int, string>();
-        
-        // Both match 10
-        builder.Add(i => i > 5, "First");
-        builder.Add(i => i > 8, "Second");
+        IPredicateMapBuilder<int, string> builder = new PredicateMapBuilder<int, string>()
+            // Both match 10
+            .Add(i => i > 5, "First")
+            .Add(i => i > 8, "Second");
 
         IPredicateMap<int, string> map = builder.ToPredicateMap();
 
@@ -38,10 +35,9 @@ public class PredicateMapBuilderTests
     [Test]
     public async Task Builder_Mixed_ExactMatchWinsEvenIfAddedLast()
     {
-        var builder = new PredicateMapBuilder<int, string>();
-        
-        builder.Add(i => i == 10, "Predicate");
-        builder.Add(10, "Exact");
+        IPredicateMapBuilder<int, string> builder = new PredicateMapBuilder<int, string>()
+            .Add(i => i == 10, "Predicate")
+            .Add(10, "Exact");
 
         IPredicateMap<int, string> map = builder.ToPredicateMap();
 
@@ -52,19 +48,15 @@ public class PredicateMapBuilderTests
     [Test]
     public async Task Builder_ComplexMix_ShouldPrioritizeExactMatches()
     {
-        var builder = new PredicateMapBuilder<int, string>();
-        
-        // Predicate added first
-        builder.Add(i => i % 2 == 0, "Even");
-        
-        // Exact match added second
-        builder.Add(2, "Two");
-        
-        // Another predicate
-        builder.Add(i => i < 5, "Small");
-        
-        // Another exact match
-        builder.Add(4, "Four");
+        IPredicateMapBuilder<int, string> builder = new PredicateMapBuilder<int, string>()
+            // Predicate added first
+            .Add(i => i % 2 == 0, "Even")
+            // Exact match added second
+            .Add(2, "Two")
+            // Another predicate
+            .Add(i => i < 5, "Small")
+            // Another exact match
+            .Add(4, "Four");
 
         IPredicateMap<int, string> map = builder.ToPredicateMap();
 
@@ -88,10 +80,9 @@ public class PredicateMapBuilderTests
     [Test]
     public async Task Builder_MultipleExactKeys_SameValue_ShouldBeValid()
     {
-        var builder = new PredicateMapBuilder<string, string>();
-        
-        builder.Add("key1", "SameValue");
-        builder.Add("key2", "SameValue");
+        IPredicateMapBuilder<string, string> builder = new PredicateMapBuilder<string, string>()
+            .Add("key1", "SameValue")
+            .Add("key2", "SameValue");
 
         IPredicateMap<string, string> map = builder.ToPredicateMap();
 
@@ -105,10 +96,9 @@ public class PredicateMapBuilderTests
     [Test]
     public async Task Builder_MultipleExactIntKeys_SameValue_ShouldBeValid()
     {
-        var builder = new PredicateMapBuilder<int, string>();
-        
-        builder.Add(1, "SameValue");
-        builder.Add(2, "SameValue");
+        IPredicateMapBuilder<int, string> builder = new PredicateMapBuilder<int, string>()
+            .Add(1, "SameValue")
+            .Add(2, "SameValue");
 
         IPredicateMap<int, string> map = builder.ToPredicateMap();
 
@@ -122,11 +112,10 @@ public class PredicateMapBuilderTests
     [Test]
     public async Task Builder_MultipleExactKeys_SameValue_AndPredicates_ShouldWork()
     {
-        var builder = new PredicateMapBuilder<string, string>();
-        
-        builder.Add("key1", "SameValue");
-        builder.Add("key2", "SameValue");
-        builder.Add(s => s.StartsWith("key"), "PredicateValue");
+        IPredicateMapBuilder<string, string> builder = new PredicateMapBuilder<string, string>()
+            .Add("key1", "SameValue")
+            .Add("key2", "SameValue")
+            .Add(s => s.StartsWith("key"), "PredicateValue");
 
         IPredicateMap<string, string> map = builder.ToPredicateMap();
 

@@ -29,15 +29,13 @@ Use `PredicateMapBuilder` when you have a mix of specific keys and general predi
 using PredicateMap;
 using System.Linq.Expressions;
 
-var builder = new PredicateMapBuilder<int, string>();
-
-// Direct key mapping
-builder.Add(1, "One");
-builder.Add(2, "Two");
-
-// Predicate mapping
-builder.Add(x => x > 10, "Greater than ten");
-builder.Add(x => x < 0, "Negative");
+var builder = new PredicateMapBuilder<int, string>()
+    // Direct key mapping
+    .Add(1, "One")
+    .Add(2, "Two")
+    // Predicate mapping
+    .Add(x => x > 10, "Greater than ten")
+    .Add(x => x < 0, "Negative");
 
 IPredicateMap<int, string> map = builder.ToPredicateMap();
 
@@ -59,12 +57,11 @@ Use `PriorityPredicateMapBuilder` when the order of evaluation matters. The firs
 ```csharp
 using PredicateMap;
 
-var builder = new PriorityPredicateMapBuilder<int, string>();
-
-// Order matters here
-builder.Add(x => x % 2 == 0, "Even");
-builder.Add(x => x % 3 == 0, "Divisible by 3");
-builder.Add(6, "Six"); // This will never be reached because 6 is Even
+var builder = new PriorityPredicateMapBuilder<int, string>()
+    // Order matters here
+    .Add(x => x % 2 == 0, "Even")
+    .Add(x => x % 3 == 0, "Divisible by 3")
+    .Add(6, "Six"); // This will never be reached because 6 is Even
 
 IPredicateMap<int, string> map = builder.ToPredicateMap();
 
