@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+
 namespace PredicateMap.Tests;
 
 public class PredicateMapTests
@@ -102,5 +104,28 @@ public class PredicateMapTests
         // "First" comes first in the enumerable, so it should be returned because ToPredicateMap creates a priority map.
         await Assert.That(map.TryGet("key", out string? value)).IsTrue();
         await Assert.That(value).IsEqualTo("First");
+    }
+
+    [Test]
+    public async Task ToPredicateMap_WithPredicateExpression_ShouldMapCorrectly()
+    {
+        var data = new[]
+        {
+            new { Predicate = (Expression<Predicate<int>>)(i => i > 10), Value = "Greater" },
+            new { Predicate = (Expression<Predicate<int>>)(i => i < 0), Value = "Less" }
+        };
+
+        IPredicateMap<int, string> map = data.ToPredicateMap(
+            predicateExpressionSelector: x => x.Predicate,
+            valueSelector: x => x.Value
+        );
+
+        await Assert.That(map.TryGet(11, out string? greater)).IsTrue();
+        await Assert.That(greater).IsEqualTo("Greater");
+
+        await Assert.That(map.TryGet(-1, out string? less)).IsTrue();
+        await Assert.That(less).IsEqualTo("Less");
+
+        await Assert.That(map.TryGet(5, out _)).IsFalse();
     }
 }

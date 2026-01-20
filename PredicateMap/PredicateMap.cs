@@ -23,11 +23,20 @@ public static class PredicateMap
             
             return CreatePriorityPredicateMap(predicateExpressionsToValues);
         }
-    }
 
-    extension<TKey, TValue>(IEnumerable<PredicateExpressionToValue<TKey, TValue>> predicateExpressionsToValues)
-    {
-        public IPredicateMap<TKey, TValue> ToPredicateMap() => CreatePriorityPredicateMap(predicateExpressionsToValues);
+        public IPredicateMap<TKey, TValue> ToPredicateMap<TKey, TValue>(
+            Func<T, Expression<Predicate<TKey>>> predicateExpressionSelector,
+            Func<T, TValue> valueSelector) where TKey : notnull
+        {
+            IEnumerable<PredicateExpressionToValue<TKey, TValue>> predicateExpressionsToValues = enumerable.Select(t =>
+            {
+                Expression<Predicate<TKey>> predicateExpression = predicateExpressionSelector(t);
+                TValue value = valueSelector(t);
+                return new PredicateExpressionToValue<TKey, TValue>(predicateExpression, value);
+            });
+            
+            return CreatePriorityPredicateMap(predicateExpressionsToValues);
+        }
     }
 
     internal static IPredicateMap<TKey, TValue> CreatePredicateMap<TKey, TValue>(
